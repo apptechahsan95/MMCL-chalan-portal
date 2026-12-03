@@ -1,12 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const configuredSecret = process.env.JWT_SECRET;
-if (!configuredSecret || configuredSecret.length < 32) {
-  throw new Error("JWT_SECRET must be set to a random value with at least 32 characters.");
-}
-const secret = new TextEncoder().encode(configuredSecret);
-
 export const SESSION_COOKIE_NAME = "challan_session";
 
 export interface SessionPayload {
@@ -16,17 +10,25 @@ export interface SessionPayload {
   role: "ADMIN" | "MEMBER";
 }
 
+function getJwtSecret(): Uint8Array {
+  const configuredSecret = process.env.JWT_SECRET;
+  if (!configuredSecret || configuredSecret.length < 32) {
+    throw new Error("JWT_SECRET must be set to a random value with at least 32 characters.");
+  }
+  return new TextEncoder().encode(configuredSecret);
+}
+
 export async function createSessionToken(payload: SessionPayload): Promise<string> {
   return await new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("1d")
-    .sign(secret);
+    .sign(getJwtSecret());
 }
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, getJwtSecret());
     if (
       typeof payload.userId === "string" &&
       typeof payload.memberId === "string" &&
