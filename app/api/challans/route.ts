@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { departments } from "@/lib/departments";
-import { supabaseAdmin } from "@/lib/supabase";
+import { getSupabaseAdmin } from "@/lib/supabase";
 import { getViolation } from "@/lib/violations";
 
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-  let query = supabaseAdmin.from("challans").select("*, users!challans_created_by_fkey(name, member_id)").order("created_at", { ascending: false });
+  let query = getSupabaseAdmin().from("challans").select("*, users!challans_created_by_fkey(name, member_id)").order("created_at", { ascending: false });
   if (session.role !== "ADMIN") query = query.eq("created_by", session.userId);
   const url = new URL(request.url);
   const employeeName = url.searchParams.get("employeeName")?.trim();
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   if (!employeeName || !employeeId || !(departments as readonly string[]).includes(department) || !incidentDate || !/^\d{2}:\d{2}$/.test(incidentTime) || !violation || !violationDetail || !hseComments || !supervisorName || !areaIncharge || ![1, 2, 3].includes(warningStage)) {
     return NextResponse.json({ error: "Please complete every required field and select a valid department and violation. Location is optional." }, { status: 400 });
   }
-  const { data, error } = await supabaseAdmin.from("challans").insert({
+  const { data, error } = await getSupabaseAdmin().from("challans").insert({
     employee_name: employeeName, employee_id: employeeId, department, location,
     incident_date: incidentDate,
     incident_time: incidentTime,
