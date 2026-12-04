@@ -18,6 +18,15 @@ Next.js portal for recording MMCL workplace safety warnings. It has a seeded adm
    The default login ID is `ADMIN01`. Set `ADMIN_MEMBER_ID` to change it.
 6. Start the site with `npm run dev`.
 
+## Vercel deployment
+
+1. Import this repository into Vercel and keep the framework preset as **Next.js**. The default build command, `npm run build`, is correct.
+2. In **Project Settings → Environment Variables**, add these variables for the **Production** environment (and Preview if you use preview deployments): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SECRET_KEY`, and `JWT_SECRET`.
+3. Add `ADMIN_MEMBER_ID`, `ADMIN_NAME`, and `ADMIN_PASSWORD` only if you want to control the seeded admin values. Do not expose `SUPABASE_SECRET_KEY` or `JWT_SECRET` with a `NEXT_PUBLIC_` prefix.
+4. Deploy or redeploy after saving the variables. Run `npm run seed:admin` once from a trusted local machine after applying the Supabase schema; do not run the seed script as part of the Vercel build.
+
+If the deployment builds successfully but login shows a database error, verify the variable names exactly and run [`supabase/fix-permissions.sql`](./supabase/fix-permissions.sql) in Supabase SQL Editor.
+
 The admin creates each member account from **Members**. Members sign in with the member ID and password given to them. Passwords are stored as bcrypt hashes. The browser only talks to the Next.js API; the Supabase secret key stays server-side.
 
 If an existing Supabase project reports `permission denied for table users` while seeding, or login reports a database error, run [`supabase/fix-permissions.sql`](./supabase/fix-permissions.sql) in **SQL Editor**, then rerun `npm run seed:admin`. This migration adds the `active` login column when missing and grants the required table access. Newer Supabase projects can revoke automatic table grants; the elevated service role still needs explicit SQL `GRANT`s to query tables. [Supabase documents this distinction between table grants and RLS](https://supabase.com/docs/guides/getting-started/api-keys).

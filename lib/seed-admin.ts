@@ -5,7 +5,8 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(process.cwd());
 
 async function seedAdmin() {
-  const { supabaseAdmin } = await import("./supabase");
+  const { getSupabaseAdmin } = await import("./supabase");
+  const supabaseAdmin = getSupabaseAdmin();
   const adminMemberId = process.env.ADMIN_MEMBER_ID || "ADMIN01";
   const adminName = process.env.ADMIN_NAME || "System Admin";
   const adminPassword = process.env.ADMIN_PASSWORD || randomBytes(18).toString("base64url");
